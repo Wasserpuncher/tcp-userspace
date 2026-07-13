@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tcp-userspace"
+version = "0.1.0"
+description = "A TCP/IP stack in pure Python on a TUN device. Real curl talks to it; reliability verified over a link dropping 35% of segments."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Kai Pfister" }]
+keywords = ["tcp", "tcp-ip", "networking", "tun", "from-scratch", "protocol", "rfc793"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Networking",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/Wasserpuncher/tcp-userspace"
+
+[tool.setuptools.packages.find]
+include = ["tcpstack*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
