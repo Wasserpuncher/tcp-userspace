@@ -115,6 +115,51 @@ def test_reliable_delivery_over_a_lossy_link(seed):
     )
 
 
+def test_three_hundred_connections_over_a_hostile_link():
+    """The number the README leads with, as a test.
+
+    300 connections over a link that drops 35 %, reorders 25 % and duplicates
+    15 %. Every one of them has to deliver every byte, in order, exactly once.
+    Kept as one test rather than 300 parametrized cases because the claim is
+    about the aggregate: not one of them is allowed to fail.
+    """
+    message = b"".join(f"chunk-{i:03d};".encode() for i in range(20))
+    dropped = 0
+    failures = []
+
+    for seed in range(300):
+        link = Link(drop=0.35, reorder=0.25, duplicate=0.15,
+                    rng=random.Random(seed))
+        client, server = make_pair()
+        handshake_lossy(link, client, server)
+
+        if client.state != State.ESTABLISHED or server.state != State.ESTABLISHED:
+            failures.append(f"seed {seed}: handshake never completed")
+            continue
+
+        for i in range(0, len(message), 16):
+            for seg in client.send(message[i:i + 16]):
+                link.send("a", seg)
+
+        for _ in range(500):
+            pump_lossy(link, client, server)
+            if server.data == message:
+                break
+            for seg in client.poll_retransmit():
+                link.send("a", seg)
+            for seg in server.poll_retransmit():
+                link.send("b", seg)
+
+        if server.data != message:
+            failures.append(
+                f"seed {seed}: {len(server.data)}/{len(message)} bytes")
+        dropped += link.dropped
+
+    assert not failures, f"{len(failures)}/300 connections failed: {failures[:5]}"
+    # The link has to have actually been hostile, or the test proves nothing.
+    assert dropped > 5000, f"only {dropped} segments dropped -- link too kind"
+
+
 def handshake_lossy(link, client, server):
     link.send("a", client.connect())
     for _ in range(100):

@@ -18,9 +18,12 @@ that is actively hostile:
 
 ```
 300 connections, each over a link that drops 35%, reorders 25%, duplicates 15%
-11,442 segments thrown away in flight
+7,220 segments thrown away in flight
 every byte delivered, in order, exactly once — 0 failures
 ```
+
+That paragraph is a test, not a claim: `test_three_hundred_connections_over_a_hostile_link`
+runs exactly those 300 connections on every CI run.
 
 Drop more than a third of every segment, shuffle a quarter of the rest,
 duplicate a sixth — and the file still arrives whole. That only works because
