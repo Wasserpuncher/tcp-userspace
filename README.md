@@ -112,6 +112,7 @@ over a perfect link and over a lossy one.
 
 ## Install
 
+<!-- readme-check: skip=clones-this-repo-into-itself -->
 ```console
 $ git clone https://github.com/Wasserpuncher/tcp-userspace
 $ cd tcp-userspace
