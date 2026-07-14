@@ -32,11 +32,12 @@ which is the one thing TCP does that a raw datagram socket does not.
 
 ```console
 $ python -m pytest -q
-32 passed
+33 passed
 ```
 
 ## curl doesn't know
 
+<!-- readme-check: skip=needs-root-and-a-tun-device -->
 ```console
 # terminal 1 — bring up a TUN device and run the server (needs root)
 $ sudo ip tuntap add dev tun0 mode tun
